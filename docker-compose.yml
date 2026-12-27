@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: tomato, POSTGRES_PASSWORD: tomato, POSTGRES_DB: tomato }
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data", "./docker/init-test-db.sql:/docker-entrypoint-initdb.d/test-db.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tomato"], interval: 3s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory-policy noeviction
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+
+  app:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://tomato:tomato@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: local-docker-secret-change-me
+      EVAL_ENDPOINTS: "true"
+      ADMIN_EMAIL: admin@tomato.test
+      ADMIN_PASSWORD: admin12345
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
