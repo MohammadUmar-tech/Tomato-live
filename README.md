@@ -6,7 +6,7 @@ Order dispatch and live tracking backend for a food delivery app: nearest-rider 
 
 | Live URL | API docs |
 |---|---|
-| `https://<your-app>.onrender.com` | `/docs` (OpenAPI / Swagger UI) |
+| `https://tomato-live-q6hu.onrender.com` | `/docs` (OpenAPI / Swagger UI) |
 
 ## Contents
 1. [Architecture](#1-architecture)
