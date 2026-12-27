@@ -47,12 +47,17 @@ const status = (s: string, token: string) => api(`status -> ${s}`, 'POST', `/api
 await status('ACCEPTED', restaurant.token);
 await status('READY', restaurant.token);
 
+// Undelivered orders from earlier runs are still waiting for a rider, so take only the offer for THIS order.
 let offer: any;
-for (let i = 0; i < 20 && !offer; i++) {
+for (let i = 0; i < 60 && !offer; i++) {
   await sleep(500);
-  offer = (await api('', 'GET', `/api/riders/${rider.id}/offers`, rider.token)).offers[0];
+  const { offers } = await api('', 'GET', `/api/riders/${rider.id}/offers`, rider.token);
+  offer = offers.find((o: any) => o.order_id === order.id);
+  for (const old of offers.filter((o: any) => o.order_id !== order.id)) {
+    await api('decline offer for an older order', 'POST', `/api/riders/${rider.id}/offers/${old.offer_id}/reject`, rider.token);
+  }
 }
-if (!offer) throw new Error('No offer arrived. Is the worker running?');
+if (!offer) throw new Error('No offer arrived for this order. Run the demo again.');
 await api(`rider accepts offer`, 'POST', `/api/riders/${rider.id}/offers/${offer.offer_id}/accept`, rider.token);
 await ping(28.619);
 const help = await api('ask support', 'POST', '/api/support/ask', customer.token, { question: 'Where is my order?' });
@@ -62,5 +67,7 @@ await sleep(1500);
 await ping(28.605);
 await sleep(500);
 await status('DELIVERED', rider.token);
+const final = await api('', 'GET', `/api/orders/${order.id}`, customer.token);
+console.log(`FINAL: status=${final.status} ${final.status === 'DELIVERED' && final.rider_id === rider.id ? 'PASS' : 'FAIL'}`);
 await sleep(500);
 process.exit(0);
