@@ -212,11 +212,11 @@ git push -u origin main
 
 ### Step 3: verify
 ```bash
-curl https://<your-app>.onrender.com/health      # {"status":"ok"}
-BASE_URL=https://<your-app>.onrender.com npm run demo
-BASE_URL=https://<your-app>.onrender.com ORDERS=300 npm run simulate
+curl https://tomato-live-q6hu.onrender.com/health      # {"status":"ok"}
+BASE_URL=https://tomato-live-q6hu.onrender.com npm run demo
+BASE_URL=https://tomato-live-q6hu.onrender.com ORDERS=300 npm run simulate
 ```
-PowerShell: `$env:BASE_URL="https://<your-app>.onrender.com"; npm run demo`
+PowerShell: `$env:BASE_URL="https://tomato-live-q6hu.onrender.com"; npm run demo`
 
 ### Free plan warnings (read before judging day)
 - The free web service sleeps after 15 minutes without traffic, which also pauses the worker. Open `/health` before the test, or have an uptime monitor call it every 10 minutes.
@@ -356,3 +356,34 @@ These are local figures. A small free cloud instance will be slower.
 
 ### Other settings
 `OFFER_TTL_SECONDS` (30), `RIDER_SILENCE_SECONDS` (60), `DISPATCH_RADIUS_METERS` (5000), `SURGE_RADIUS_METERS` (8000), `PREP_MINUTES` (15), `BATCHING_ENABLED`, `RATE_LIMIT_ENABLED`, `WORKER_CONCURRENCY` (6), `DATABASE_POOL` (20), `RUN_WORKER`.
+
+## Test logins
+
+These are demo accounts on the live app. Get a token with `POST /api/auth/login` (see `/docs`).
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | `customer@tomato.test` | `TomatoDemo123` |
+| Restaurant | `restaurant@tomato.test` | `TomatoDemo123` |
+| Rider | `rider@tomato.test` | `TomatoDemo123` |
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| M1 to M7 | Built |
+| Race tests and load simulator | Built |
+| Batching, surge, rate limiting | Built |
+| Full order flow on the live app (`npm run demo`) | Passed |
+| 300-order load test | Passed on a local machine; no result recorded for the live app |
+| Refunds | Flagged only, not executed |
+
+## AI usage log
+
+| Task | How AI (Claude) was used |
+|---|---|
+| Design and code | Generated the backend, tests and scripts from the problem statement |
+| Documentation | Wrote README.md and ARCHITECTURE.md |
+| Deployment | Gave setup and Render steps, which I carried out |
+| Debugging | Traced a failing live demo to the demo script picking an older order's offer, and fixed the script |
+| In the product | Optional AI model words the support answers, with a rules fallback |

@@ -96,3 +96,31 @@ The delay reason is calculated by fixed rules from the order's history. If an AI
 - The free Render instance sleeps when idle, so the first request can be slow.
 - One process serves both the API and the worker. To scale, run more API instances and separate workers (`RUN_WORKER=false` on the API).
 - The next bottlenecks would be database connections and Redis memory and throughput.
+
+## Data model
+
+```mermaid
+erDiagram
+  users ||--o| riders : "is"
+  users ||--o| restaurants : "is"
+  users ||--o{ orders : places
+  restaurants ||--o{ orders : receives
+  riders |o--o{ orders : delivers
+  orders ||--o{ offers : has
+  riders ||--o{ offers : receives
+  orders ||--o| dispatch_jobs : queues
+  orders ||--o{ order_events : logs
+```
+
+`payment_events` records processed webhooks and `idempotency_keys` records order requests. The full schema is in `src/db/schema.ts`.
+
+## Trade-offs
+
+| Choice | Benefit | Cost |
+|---|---|---|
+| Job table in PostgreSQL instead of a message broker | A job commits together with the status change, and there is no extra service | Adds load to the database |
+| Server-Sent Events instead of WebSockets | Simple, one-way updates fit order tracking | The client cannot send messages on the same channel |
+| Positions only in Redis | Pings stay fast | No location history, and positions are lost if Redis is wiped |
+| One offer at a time per order | Simple and fair, no accept race between riders | Slower assignment when riders do not answer |
+| Distance-based ETA | No external map service | Ignores roads and traffic |
+| Rules decide the delay reason, AI only words the answer | Consistent and checkable | Less flexible answers |
